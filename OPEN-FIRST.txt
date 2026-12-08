@@ -1,0 +1,12 @@
+CAMPUSFOUND - OPEN FIRST
+
+1. Extract the entire ZIP into a normal folder. Do not preview the HTML inside the ZIP.
+2. Read SETUP-FIREBASE.md and connect your own Firebase project.
+3. Paste the Firebase Web config into js/firebase-config.js.
+4. Enable Email/Password Authentication, create Firestore, and publish firestore.rules.
+5. On Windows, double-click start-local.bat.
+6. Visit http://localhost:5500. Create a test account, then complete the student profile.
+
+The sign-in page is now the first screen. Until Firebase config and the Firebase Console steps are completed, the site will display the Firebase setup message and cannot connect to your account.
+
+Privacy: name, division, roll number and student ID are stored in a private user profile. Student ID, division and roll number are not displayed on item listings.

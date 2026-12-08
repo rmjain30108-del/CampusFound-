@@ -1,0 +1,97 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function profilePath(uid) { return /databases/$(database)/documents/users/$(uid); }
+    function reportPath(reportId) { return /databases/$(database)/documents/reports/$(reportId); }
+    function ownsReport(reportId) {
+      return signedIn() && exists(reportPath(reportId)) &&
+        get(reportPath(reportId)).data.ownerId == request.auth.uid;
+    }
+
+    // Student identity details are private: only that signed-in account can read/write its profile.
+    match /users/{userId} {
+      allow read: if signedIn() && request.auth.uid == userId;
+      allow create, update: if signedIn() && request.auth.uid == userId
+        && request.resource.data.keys().hasAll(['fullName', 'division', 'rollNumber', 'studentId', 'email', 'createdAt', 'updatedAt'])
+        && request.resource.data.keys().hasOnly([
+          'fullName', 'division', 'rollNumber', 'studentId', 'email', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.fullName is string
+        && request.resource.data.fullName.size() >= 2
+        && request.resource.data.fullName.size() <= 70
+        && request.resource.data.division is string
+        && request.resource.data.division.size() <= 12
+        && request.resource.data.rollNumber is string
+        && request.resource.data.rollNumber.size() <= 20
+        && request.resource.data.studentId is string
+        && request.resource.data.studentId.size() <= 40
+        && request.resource.data.email == request.auth.token.email;
+      allow delete: if false;
+    }
+
+    // Public to authenticated campus users; private student profile fields are never copied here.
+    match /reports/{reportId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && exists(profilePath(request.auth.uid))
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.keys().hasAll([
+          'title', 'type', 'category', 'description', 'location', 'date', 'color', 'brand',
+          'status', 'reporter', 'initials', 'ownerId', 'createdAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'title', 'type', 'category', 'description', 'location', 'date', 'color', 'brand',
+          'status', 'reporter', 'initials', 'ownerId', 'createdAt'
+        ])
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 70
+        && request.resource.data.type in ['lost', 'found']
+        && request.resource.data.category in ['Electronics', 'Accessories', 'Books & stationery', 'ID & cards', 'Other']
+        && request.resource.data.description is string
+        && request.resource.data.description.size() <= 500
+        && request.resource.data.location is string
+        && request.resource.data.location.size() <= 90
+        && request.resource.data.date is string
+        && request.resource.data.date.size() == 10
+        && request.resource.data.color is string
+        && request.resource.data.brand is string
+        && request.resource.data.initials is string
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.status == 'open'
+        && request.resource.data.reporter is string
+        && request.resource.data.reporter == get(profilePath(request.auth.uid)).data.fullName;
+      allow update: if signedIn()
+        && resource.data.ownerId == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'returnedAt', 'updatedAt'])
+        && request.resource.data.status == 'returned';
+      allow delete: if signedIn() && resource.data.ownerId == request.auth.uid;
+
+      // Claim proof is private to the requester and the owner of this report.
+      match /claims/{claimId} {
+        allow create: if signedIn()
+          && exists(reportPath(reportId))
+          && get(reportPath(reportId)).data.ownerId != request.auth.uid
+          && exists(profilePath(request.auth.uid))
+          && request.resource.data.keys().hasAll(['requesterId', 'requesterName', 'proof', 'status', 'createdAt'])
+          && request.resource.data.keys().hasOnly(['requesterId', 'requesterName', 'proof', 'status', 'createdAt'])
+          && request.resource.data.requesterId == request.auth.uid
+          && request.resource.data.requesterName is string
+          && request.resource.data.requesterName.size() <= 70
+          && request.resource.data.requesterName == get(profilePath(request.auth.uid)).data.fullName
+          && request.resource.data.proof is string
+          && request.resource.data.proof.size() > 0
+          && request.resource.data.proof.size() <= 350
+          && request.resource.data.status == 'pending'
+          && request.resource.data.createdAt is timestamp;
+        allow read: if signedIn()
+          && (resource.data.requesterId == request.auth.uid || ownsReport(reportId));
+        allow update: if ownsReport(reportId)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'reviewedAt'])
+          && request.resource.data.status in ['approved', 'rejected'];
+        allow delete: if false;
+      }
+    }
+  }
+}

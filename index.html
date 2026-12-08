@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#142b3b" />
+  <meta name="description" content="CampusFound helps students and staff report, discover and return belongings lost around campus." />
+  <title>CampusFound — Lost & Found</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <main class="auth-screen" id="auth-screen">
+    <div class="auth-brand">
+      <span class="brand-mark auth-brand-mark" aria-hidden="true">CF</span>
+      <div><strong>CampusFound</strong><span>Lost &amp; found, together.</span></div>
+    </div>
+    <section class="auth-card" aria-labelledby="auth-title">
+      <div class="auth-eyebrow">CAMPUS COMMUNITY ACCESS</div>
+      <h1 id="auth-title">Welcome back.</h1>
+      <p class="auth-intro" id="auth-intro">Sign in with your email and password to continue to your campus workspace.</p>
+      <div class="auth-mode-tabs" role="tablist" aria-label="Account access">
+        <button class="is-active" type="button" id="mode-signin" role="tab" aria-selected="true">Sign in</button>
+        <button type="button" id="mode-signup" role="tab" aria-selected="false">Create account</button>
+      </div>
+      <form id="auth-form" class="auth-form">
+        <label class="auth-field"><span>Email address</span><input id="auth-email" name="email" type="email" autocomplete="email" required maxlength="120" placeholder="you@college.edu"></label>
+        <label class="auth-field"><span>Password</span><input id="auth-password" name="password" type="password" autocomplete="current-password" required minlength="6" placeholder="Enter your password"></label>
+        <button class="auth-submit" id="auth-submit" type="submit">Sign in <span>→</span></button>
+      </form>
+      <div class="auth-utility"><button type="button" id="reset-password">Forgot password?</button><span>Protected by Firebase Authentication</span></div>
+      <p class="auth-alert" id="auth-alert" role="alert" aria-live="polite"></p>
+      <div class="auth-config-note" id="firebase-config-note">Firebase is not connected yet. Add your Firebase Web App settings and follow <strong>SETUP-FIREBASE.md</strong> to activate sign-in and live campus listings.</div>
+    </section>
+    <p class="auth-footnote">Use your own student account. Never share your password with another student.</p>
+  </main>
+
+  <main class="auth-screen hidden" id="profile-screen">
+    <div class="auth-brand">
+      <span class="brand-mark auth-brand-mark" aria-hidden="true">CF</span>
+      <div><strong>CampusFound</strong><span>Student profile setup</span></div>
+    </div>
+    <section class="auth-card profile-card" aria-labelledby="profile-title">
+      <div class="auth-eyebrow">ONE-TIME SETUP</div>
+      <h1 id="profile-title">Tell us who you are.</h1>
+      <p class="auth-intro">Add your student details to finish setting up your account. These details are stored in your private profile and are not shown on public item listings.</p>
+      <form id="profile-form" class="auth-form">
+        <label class="auth-field"><span>Full name</span><input id="student-name" name="fullName" required maxlength="70" autocomplete="name" placeholder="Your full name"></label>
+        <div class="auth-field-row">
+          <label class="auth-field"><span>Division</span><input id="student-division" name="division" required maxlength="12" placeholder="e.g. A"></label>
+          <label class="auth-field"><span>Roll number</span><input id="student-roll" name="rollNumber" required maxlength="20" placeholder="e.g. 24"></label>
+        </div>
+        <label class="auth-field"><span>Student ID</span><input id="student-id" name="studentId" required maxlength="40" autocomplete="off" placeholder="Your college student ID"></label>
+        <p class="profile-privacy"><span data-icon="shield"></span> Your student ID, division and roll number are private. Other students cannot read your profile.</p>
+        <button class="auth-submit" id="profile-submit" type="submit">Save profile and continue <span>→</span></button>
+      </form>
+      <p class="auth-alert" id="profile-alert" role="alert" aria-live="polite"></p>
+      <button class="auth-signout-link" type="button" id="profile-signout">Sign out</button>
+    </section>
+  </main>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#dashboard" aria-label="CampusFound home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none"><rect x="1" y="1" width="38" height="38" rx="12" fill="currentColor"/><path d="M11.5 19.8 20 12l8.5 7.8v8.7a1.5 1.5 0 0 1-1.5 1.5H13a1.5 1.5 0 0 1-1.5-1.5v-8.7Z" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M16 30v-7h8v7M9 18.5 20 8l11 10.5" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="m24.2 14.1 2.1 2.1-4.8 4.8-2.4.3.3-2.4 4.8-4.8Z" fill="#C6E8D9"/></svg>
+        </span>
+        <span class="brand-copy"><strong>CampusFound</strong><small>Lost & found, together.</small></span>
+      </a>
+
+      <div class="side-label">WORKSPACE</div>
+      <nav class="nav-list">
+        <a class="nav-link is-active" href="#dashboard" data-view="dashboard"><span class="nav-icon" data-icon="grid"></span><span>Overview</span></a>
+        <a class="nav-link" href="#browse" data-view="browse"><span class="nav-icon" data-icon="search"></span><span>Browse items</span><span class="nav-count" id="nav-open-count">—</span></a>
+        <a class="nav-link" href="#my-reports" data-view="my-reports"><span class="nav-icon" data-icon="folder"></span><span>My reports</span></a>
+      </nav>
+
+      <div class="side-label side-label-spaced">QUICK ACTIONS</div>
+      <button class="quick-action" type="button" data-open-report="lost"><span class="quick-symbol quick-lost">−</span><span><strong>Report a lost item</strong><small>Something is missing</small></span><span class="quick-arrow">↗</span></button>
+      <button class="quick-action" type="button" data-open-report="found"><span class="quick-symbol quick-found">＋</span><span><strong>Report a found item</strong><small>Help it find its owner</small></span><span class="quick-arrow">↗</span></button>
+
+      <div class="sidebar-bottom">
+        <div class="campus-card">
+          <span class="campus-card-icon" data-icon="map-pin"></span>
+          <div><strong>Your campus, connected</strong><p>A little care can reunite someone with something important.</p></div>
+        </div>
+        <div class="profile-mini"><span class="avatar" id="sidebar-avatar">ST</span><span class="profile-copy"><strong id="sidebar-student-name">Student</strong><small id="sidebar-student-meta">Signed in</small></span><span class="demo-dot" title="Firebase connected"></span></div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-button mobile-menu" id="menu-toggle" aria-label="Open navigation" type="button"><span data-icon="menu"></span></button>
+          <div class="breadcrumb"><span>Workspace</span><span class="crumb-divider">/</span><strong id="breadcrumb-current">Overview</strong></div>
+        </div>
+        <div class="topbar-right">
+          <span class="demo-pill live-pill" id="connection-pill"><span></span> FIREBASE LIVE</span>
+          <button class="help-button" id="how-it-works" type="button"><span data-icon="help"></span><span>How it works</span></button>
+          <button class="help-button signout-button" id="signout-button" type="button">Sign out</button>
+        </div>
+      </header>
+
+      <div class="content-wrap">
+        <section class="view is-visible" id="view-dashboard" aria-labelledby="welcome-title">
+          <div class="welcome-row">
+            <div>
+              <div class="eyebrow"><span class="eyebrow-line"></span> THE CAMPUS COMMUNITY BOARD</div>
+              <h1 id="welcome-title">Good things find<br class="desktop-break" /> their way <em>back.</em></h1>
+              <p class="welcome-subtitle">A shared place to report missing belongings, find what others have discovered, and bring your campus community a little closer. Updates sync across signed-in campus accounts.</p>
+            </div>
+            <div class="welcome-actions"><button class="button button-primary" data-open-report="lost" type="button"><span data-icon="plus"></span> Report an item</button><button class="button button-secondary" data-view-link="browse" type="button">Explore listings <span>→</span></button></div>
+          </div>
+
+          <div class="stats-grid" aria-label="Campus item statistics">
+            <article class="stat-card stat-highlight"><div class="stat-top"><span>OPEN LISTINGS</span><span class="stat-icon" data-icon="layers"></span></div><div class="stat-value" id="stat-open">—</div><div class="stat-foot"><span class="stat-live-dot"></span> Items needing a match</div></article>
+            <article class="stat-card"><div class="stat-top"><span>REPORTED LOST</span><span class="stat-icon stat-icon-warm" data-icon="search"></span></div><div class="stat-value" id="stat-lost">—</div><div class="stat-foot">Waiting to be found</div></article>
+            <article class="stat-card"><div class="stat-top"><span>FOUND ON CAMPUS</span><span class="stat-icon stat-icon-green" data-icon="hand-heart"></span></div><div class="stat-value" id="stat-found">—</div><div class="stat-foot">Ready to reach their owners</div></article>
+            <article class="stat-card"><div class="stat-top"><span>RETURNED</span><span class="stat-icon stat-icon-blue" data-icon="check-circle"></span></div><div class="stat-value" id="stat-returned">—</div><div class="stat-foot">Successful reunions</div></article>
+          </div>
+
+          <div class="section-heading"><div><div class="eyebrow">A GOOD PLACE TO START</div><h2>Recently reported</h2><p>New items shared by your campus community.</p></div><button class="text-button" data-view-link="browse" type="button">View all listings <span>→</span></button></div>
+          <div class="items-grid" id="recent-items" aria-live="polite"></div>
+
+          <div class="bottom-grid">
+            <section class="panel location-panel"><div class="panel-heading"><div><div class="eyebrow">WHERE TO LOOK</div><h3>Campus hotspots</h3></div><span class="panel-icon" data-icon="map-pin"></span></div><p class="panel-description">Places mentioned most often in open reports.</p><div id="hotspot-list" class="hotspot-list"></div></section>
+            <section class="panel reminder-panel"><div class="reminder-art" aria-hidden="true"><span class="art-ring art-ring-one"></span><span class="art-ring art-ring-two"></span><span class="art-spark">✳</span><span class="art-card"><span class="art-card-dot"></span><span class="art-card-line"></span><span class="art-card-line short"></span></span></div><div class="reminder-copy"><div class="eyebrow">A QUICK REMINDER</div><h3>Found something?<br /><em>Be someone's good news.</em></h3><p>Share where and when you found it. Keep unique details private so the right owner can identify it.</p><button class="button button-dark" data-open-report="found" type="button">Post a found item <span>→</span></button></div></section>
+          </div>
+          <div class="demo-note"><span data-icon="info"></span><p><strong>Campus privacy matters.</strong> Keep unique ownership details private. Your student ID, division and roll number stay in your private account profile.</p></div>
+        </section>
+
+        <section class="view" id="view-browse" aria-labelledby="browse-title">
+          <div class="page-heading"><div><div class="eyebrow">COMMUNITY LISTINGS</div><h1 id="browse-title">Browse items</h1><p>Search what’s missing or see what someone has found.</p></div><button class="button button-primary" data-open-report="lost" type="button"><span data-icon="plus"></span> Create a report</button></div>
+          <div class="browse-toolbar"><label class="search-box"><span data-icon="search"></span><input id="search-input" type="search" placeholder="Search by item, category or location…" autocomplete="off"/><kbd>⌘ K</kbd></label><div class="filter-group" role="group" aria-label="Filter item type"><button class="filter-chip is-selected" data-filter="all" type="button">All items <span id="filter-all-count">0</span></button><button class="filter-chip" data-filter="lost" type="button">Lost</button><button class="filter-chip" data-filter="found" type="button">Found</button></div><select class="sort-select" id="sort-select" aria-label="Sort listings"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="az">Name A–Z</option></select></div>
+          <div class="category-row" id="category-filters" aria-label="Filter by category"><button class="category-chip is-selected" data-category="all" type="button">All categories</button><button class="category-chip" data-category="Electronics" type="button">Electronics</button><button class="category-chip" data-category="Accessories" type="button">Accessories</button><button class="category-chip" data-category="Books & stationery" type="button">Books & stationery</button><button class="category-chip" data-category="ID & cards" type="button">ID & cards</button><button class="category-chip" data-category="Other" type="button">Other</button></div>
+          <div class="results-line"><span id="results-count">Showing all open listings</span><button class="clear-filters" id="clear-filters" type="button">Clear filters</button></div>
+          <div class="items-grid browse-grid" id="browse-items" aria-live="polite"></div>
+          <div class="empty-state hidden" id="browse-empty"><span class="empty-icon" data-icon="search"></span><h3>No matching items</h3><p>Try another keyword or clear the filters to see all listings.</p><button class="button button-secondary" id="empty-reset" type="button">Clear filters</button></div>
+        </section>
+
+        <section class="view" id="view-my-reports" aria-labelledby="reports-title">
+          <div class="page-heading"><div><div class="eyebrow">YOUR ACTIVITY</div><h1 id="reports-title">My reports</h1><p>Keep track of reports submitted from your student account.</p></div><button class="button button-primary" data-open-report="lost" type="button"><span data-icon="plus"></span> New report</button></div>
+          <div class="report-summary" id="my-report-summary"></div>
+          <div class="reports-list" id="my-reports-list"></div>
+          <div class="empty-state hidden" id="reports-empty"><span class="empty-icon" data-icon="folder"></span><h3>Your reports will appear here</h3><p>When you report a lost or found item, you can follow its status from this account.</p><button class="button button-primary" data-open-report="lost" type="button">Create your first report</button></div>
+        </section>
+      </div>
+      <footer class="app-footer"><span>© 2026 CampusFound</span><span>Built for better campus connections.</span><a href="./docs/PROJECT-OVERVIEW.md" target="_blank" rel="noreferrer">Project notes ↗</a></footer>
+    </main>
+  </div>
+
+  <div class="modal-backdrop hidden" id="modal-backdrop" aria-hidden="true">
+    <section class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" tabindex="-1">
+      <div class="modal-header"><div><div class="eyebrow" id="modal-eyebrow">CAMPUS COMMUNITY</div><h2 id="modal-title">Report an item</h2><p id="modal-subtitle">A few details will help the right person find it.</p></div><button class="icon-button modal-close" id="modal-close" type="button" aria-label="Close dialog"><span data-icon="x"></span></button></div>
+      <div id="modal-content"></div>
+    </section>
+  </div>
+  <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
